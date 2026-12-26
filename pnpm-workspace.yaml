@@ -3,6 +3,9 @@ onlyBuiltDependencies:
   - unrs-resolver
 
 overrides:
+  'debug': npm:@unabandoned/debug@^5.0.0
+  'http-errors': npm:@unabandoned/http-errors@^3.0.0
+  'mime-types': npm:@unabandoned/mime-types@^4.0.0
   'buffer': npm:@unabandoned/buffer@^6.0.9
   'color-convert': npm:@unabandoned/color-convert@^3.3.0
   'escodegen': npm:@unabandoned/escodegen@^2.2.1
@@ -12,3 +15,12 @@ overrides:
   'send': npm:@unabandoned/send@^2.1.0
   'serve-static': npm:@unabandoned/serve-static@^4.0.0
   'string_decoder': npm:@unabandoned/string_decoder@^1.4.4
+
+# Our own packages, pinned to exact versions, so pnpm's one-day wait doesn't hold them back.
+minimumReleaseAgeExclude:
+  - '@unabandoned/color-convert@3.3.0'
+  - '@unabandoned/debug@5.0.0'
+  - '@unabandoned/http-errors@3.0.0'
+  - '@unabandoned/mime-types@4.0.0'
+  - '@unabandoned/readable-stream@4.9.0'
+  - '@unabandoned/send@2.1.0'

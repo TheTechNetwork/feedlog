@@ -8,7 +8,7 @@ import chineseMessages from '../../../i18n/locales/zh.json'
 const theme = Vue.ref('light')
 // Nuxt auto-imports these in production. The isolated fixture supplies the same
 // Vue APIs without starting auth/database/AI services.
-Object.assign(globalThis, { ...Vue, useEditorTheme: () => theme, useI18n: () => ({ t: (key: string, _params?: unknown, options?: { locale?: string }) => (options?.locale === 'zh' ? chineseMessages : messages).markdownEditor[key.split('.')[1] as keyof typeof messages.markdownEditor] }) })
+Object.assign(globalThis, { ...Vue, useEditorTheme: () => theme, useI18n: () => ({ locale: Vue.ref('en'), t: (key: string, _params?: unknown, options?: { locale?: string }) => (options?.locale === 'zh' ? chineseMessages : messages).markdownEditor[key.split('.')[1] as keyof typeof messages.markdownEditor] }) })
 Object.assign(window, { renderMarkdown })
 const app = Vue.createApp(Fixture)
 app.component('ClientOnly', { template: '<slot />' })

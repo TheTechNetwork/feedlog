@@ -1,25 +1,25 @@
 # Stage 1: Install dependencies (runs on BUILDPLATFORM for native speed).
 # Runtime .output contains only pure JS/WASM (no arch-specific native addons),
 # so building on BUILDPLATFORM produces an arch-portable .output for runner.
-FROM --platform=$BUILDPLATFORM node:24-slim AS deps
+FROM --platform=$BUILDPLATFORM node:26-slim AS deps
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable && corepack prepare pnpm@10 --activate
+RUN npm install -g pnpm@12.31.0
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
 # Stage 2: Build (runs on BUILDPLATFORM for native speed; produces an
 # arch-portable .output with no arch-specific native addons).
-FROM --platform=$BUILDPLATFORM node:24-slim AS builder
+FROM --platform=$BUILDPLATFORM node:26-slim AS builder
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable && corepack prepare pnpm@10 --activate
+RUN npm install -g pnpm@12.31.0
 
 WORKDIR /app
 
@@ -43,7 +43,7 @@ ENV MIMALLOC_ARENA_EAGER_COMMIT=0
 RUN pnpm build
 
 # Stage 3: Production
-FROM node:24-slim AS runner
+FROM node:26-slim AS runner
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \

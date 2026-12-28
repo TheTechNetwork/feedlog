@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import draggable from 'vuedraggable'
 import HelpIndexFailure from '#layers/feedlog/app/components/help/HelpIndexFailure.vue'
 import type { HelpIndexStatus } from '#layers/feedlog/shared/types/help-index'
 import { toast } from 'vue-sonner'
@@ -449,7 +448,7 @@ function formatDate(iso: string) {
         </template>
 
         <ClientOnly v-else>
-          <draggable
+          <SortableList
             v-model="draggableCollections"
             item-key="id"
             handle=".drag-handle"
@@ -505,7 +504,7 @@ function formatDate(iso: string) {
                   </button>
                 </div>
 
-                <draggable
+                <SortableList
                   v-if="expanded.has(collection.id)"
                   v-model="collection.articles"
                   item-key="id"
@@ -550,10 +549,10 @@ function formatDate(iso: string) {
                       <span class="w-24 shrink-0 text-right text-xs font-medium leading-4 text-muted-foreground">{{ formatDate(article.updatedAt) }}</span>
                     </NuxtLink>
                   </template>
-                </draggable>
+                </SortableList>
               </div>
             </template>
-          </draggable>
+          </SortableList>
         </ClientOnly>
       </div>
 

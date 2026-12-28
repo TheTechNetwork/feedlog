@@ -3,10 +3,11 @@ import hints from '#widget-preload/hints'
 // @ts-expect-error virtual file, resolved when the server bundle is built
 import { buildAssetsURL } from '#internal/nuxt/paths'
 
-// Replaced at build time by @nuxtjs/i18n with `/_i18n/<deployment hash>`. The
-// hash reaches neither runtimeConfig nor any importable module, so this define
-// is the server's only handle on it.
+// Replaced at build time by @nuxtjs/i18n with `/_i18n` and a hash of each
+// locale's messages. The hashes reach neither runtimeConfig nor any importable
+// module, so these defines are the server's only handle on them.
 declare const __I18N_SERVER_ROUTE__: string
+declare const __I18N_LOCALE_HASHES__: Record<string, string>
 
 interface Hint {
   file: string
@@ -46,6 +47,6 @@ export default defineNitroPlugin((nitroApp) => {
     // `as="fetch"` is matched only against a CORS-mode request, which is what
     // the `crossorigin` attribute asks for; without it Chrome fetches the
     // messages, then discards the result over a credentials-mode mismatch.
-    html.head.push(`${links}<link rel="preload" as="fetch" crossorigin href="${__I18N_SERVER_ROUTE__}/${locale}/messages.json">`)
+    html.head.push(`${links}<link rel="preload" as="fetch" crossorigin href="${__I18N_SERVER_ROUTE__}/${__I18N_LOCALE_HASHES__[locale]}/${locale}/messages.json">`)
   })
 })

@@ -1,26 +1,28 @@
-onlyBuiltDependencies:
-  - esbuild
-  - unrs-resolver
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
 
 overrides:
   'debug': npm:@unabandoned/debug@^5.0.0
   'http-errors': npm:@unabandoned/http-errors@^3.0.0
   'mime-types': npm:@unabandoned/mime-types@^4.0.0
   'buffer': npm:@unabandoned/buffer@^6.0.9
-  'color-convert': npm:@unabandoned/color-convert@^3.3.0
-  'escodegen': npm:@unabandoned/escodegen@^2.2.1
   'events': npm:@unabandoned/events@^3.3.8
   'path-browserify': npm:@unabandoned/path-browserify@^1.0.5
   'readable-stream': npm:@unabandoned/readable-stream@^4.9.0
-  'send': npm:@unabandoned/send@^2.1.0
   'serve-static': npm:@unabandoned/serve-static@^4.0.0
-  'string_decoder': npm:@unabandoned/string_decoder@^1.4.4
+  # 1.44.0 to 1.46.0 ignore Home and the arrow keys for a moment after the first
+  # click into the editor. scripts/test-markdown-editor-browser.mjs catches it.
+  'prosemirror-view': 1.42.6
+  # Security fixes that the packages asking for these don't allow yet.
+  '@mapbox/node-pre-gyp>tar': ^8.2.1
+  'readdir-glob>minimatch': ^11.0.8
+  '@vercel/queue>minimatch': ^11.0.8
+  '@esbuild-kit/core-utils>esbuild': ^0.28.0
 
 # Our own packages, pinned to exact versions, so pnpm's one-day wait doesn't hold them back.
 minimumReleaseAgeExclude:
-  - '@unabandoned/color-convert@3.3.0'
   - '@unabandoned/debug@5.0.0'
   - '@unabandoned/http-errors@3.0.0'
   - '@unabandoned/mime-types@4.0.0'
   - '@unabandoned/readable-stream@4.9.0'
-  - '@unabandoned/send@2.1.0'

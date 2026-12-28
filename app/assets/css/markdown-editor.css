@@ -33,6 +33,9 @@
 .fdl-crop-main, .fdl-crop-preview-pane { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; border: 1px solid var(--border); }
 .fdl-crop-preview { width: 100%; height: 100%; overflow: hidden; }
 .fdl-crop-main > img { display: block; max-width: 100%; }
+.fdl-crop-main > cropper-canvas { height: 100%; }
+/* The cropper draws its shade as an outline, which the app's base styles recolour. */
+.fdl-crop-main cropper-shade { outline-color: rgb(0 0 0 / 50%); }
 .fdl-crop-choose { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; cursor: pointer; color: var(--muted-foreground); background: transparent; border: 0; }
 .fdl-crop-choose:focus-visible { outline: 2px solid var(--ring); outline-offset: -3px; }
 .fdl-crop-main .fdl-crop-remove { position: absolute; top: 0; right: 0; z-index: 2; border-radius: 0 0 0 4px; }

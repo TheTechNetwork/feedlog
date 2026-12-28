@@ -3,6 +3,6 @@ import { formatConversationTime } from '#layers/feedlog/shared/utils/conversatio
 
 export function useConversationTime() {
   const { t, locale } = useI18n()
-  const now = useNow({ interval: 30000 })
+  const now = useNow()
   return (value: string | Date) => formatConversationTime(value, locale.value, t('time.justNow'), now.value.getTime())
 }

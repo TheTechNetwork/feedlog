@@ -1,8 +1,7 @@
-import { Tiktoken } from 'js-tiktoken/lite'
-import cl100k from 'js-tiktoken/ranks/cl100k_base'
+import { decode, encode } from 'gpt-tokenizer/encoding/cl100k_base'
 import { HelpEmbeddingError } from './embedding'
-let encoder: Tiktoken | undefined
-const tokens = () => encoder ??= new Tiktoken(cl100k)
+// Article text that looks like a special token, such as <|endoftext|>, is ordinary text here.
+const PLAIN_TEXT = { disallowedSpecial: new Set<string>() }
 export interface HelpChunk { ordinal: number; heading: string; body: string; input: string }
 // Keep code and table text: these often carry the answer. Drop images and URL noise.
 export function cleanHelpText(text: string) {
@@ -12,7 +11,7 @@ export function cleanHelpText(text: string) {
 export function chunkHelpArticle(article: { title: string; description: string | null; content: string }, options: { clean?: boolean } = {}): HelpChunk[] {
   // Fail explicitly instead of silently indexing a truncated article.
   if (article.content.length > 500000) throw new HelpEmbeddingError('article_too_large', false)
-  const enc = tokens(), chunks: HelpChunk[] = [], headings: string[] = []
+  const chunks: HelpChunk[] = [], headings: string[] = []
   const sections: { heading: string; body: string }[] = []
   let body: string[] = [], fence = ''
   const flush = () => { if (body.join('\n').trim()) sections.push({ heading: headings.filter(Boolean).join(' > '), body: body.join('\n').trim() }); body = [] }
@@ -27,16 +26,16 @@ export function chunkHelpArticle(article: { title: string; description: string |
   if (!sections.length) sections.push({ heading: '', body: article.title })
   for (const section of sections) {
     // Prefix also has a hard budget; content itself is never truncated.
-    const prefixTokens = enc.encode([article.title, article.description, section.heading].filter(Boolean).join('\n'), [], []).slice(0, 160)
-    while (prefixTokens.length && enc.decode(prefixTokens).endsWith('\ufffd')) prefixTokens.pop()
-    const prefix = enc.decode(prefixTokens) + '\n\n'
-    const encoded = enc.encode(section.body, [], [])
+    const prefixTokens = encode([article.title, article.description, section.heading].filter(Boolean).join('\n'), PLAIN_TEXT).slice(0, 160)
+    while (prefixTokens.length && decode(prefixTokens).endsWith('\ufffd')) prefixTokens.pop()
+    const prefix = decode(prefixTokens) + '\n\n'
+    const encoded = encode(section.body, PLAIN_TEXT)
     for (let start = 0; start < encoded.length; start += 432) {
       // Byte tokens may split a Unicode character. Expand boundaries until decoding is lossless.
       let begin = start, end = Math.min(start + 512, encoded.length)
-      while (begin > 0 && enc.decode(encoded.slice(begin, end)).startsWith('\ufffd')) begin--
-      while (end < encoded.length && enc.decode(encoded.slice(begin, end)).endsWith('\ufffd')) end++
-      const text = enc.decode(encoded.slice(begin, end))
+      while (begin > 0 && decode(encoded.slice(begin, end)).startsWith('\ufffd')) begin--
+      while (end < encoded.length && decode(encoded.slice(begin, end)).endsWith('\ufffd')) end++
+      const text = decode(encoded.slice(begin, end))
       chunks.push({ ordinal: chunks.length, heading: section.heading, body: text, input: prefix + text })
       if (chunks.length > 128) throw new HelpEmbeddingError('too_many_chunks', false)
       if (end >= encoded.length) break

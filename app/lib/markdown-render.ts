@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it'
+import MarkdownIt, { type Env, type MarkdownIt as Parser } from 'markdown-it'
 import { markdownCodeBlock } from './markdown-code-view'
 import subscript from 'markdown-it-sub'
 import superscript from 'markdown-it-sup'
@@ -6,11 +6,13 @@ import sanitizeHtml from 'sanitize-html'
 import { resolveAttachmentUrl, prepareLegacyAttachments } from '../utils/attachment'
 
 const parser = new MarkdownIt({ html: true, breaks: true, linkify: true }).use(subscript).use(superscript)
+interface CodeLabels { collapse: string, plainText: string, copy?: string }
+const codeLabelsOf = (env?: Env) => env!.codeLabels as CodeLabels
 parser.renderer.rules.fence = (tokens, index, _options, env) => {
   const token = tokens[index]!
-  return markdownCodeBlock(token.content.replace(/\n$/, ''), token.info.trim().split(/\s+/)[0] ?? '', env.codeLabels)
+  return markdownCodeBlock(token.content.replace(/\n$/, ''), token.info.trim().split(/\s+/)[0] ?? '', codeLabelsOf(env))
 }
-parser.renderer.rules.code_block = (tokens, index, _options, env) => markdownCodeBlock(tokens[index]!.content.replace(/\n$/, ''), '', env.codeLabels)
+parser.renderer.rules.code_block = (tokens, index, _options, env) => markdownCodeBlock(tokens[index]!.content.replace(/\n$/, ''), '', codeLabelsOf(env))
 // Attachment destinations are opaque storage keys, not already-encoded URLs.
 const normalizeLink = parser.normalizeLink.bind(parser)
 parser.normalizeLink = value => value.startsWith('attachment:') ? value : normalizeLink(value)
@@ -30,7 +32,7 @@ parser.core.ruler.after('inline', 'task_lists', state => {
   }
 })
 
-export function renderMarkdown(source: string, headingId?: (heading: { text: string, level: number, index: number }) => string, transform?: (html: string) => string, codeLabels: { collapse: string, plainText: string, copy?: string } = { collapse: 'Collapse or expand code', plainText: 'Plain text' }) {
+export function renderMarkdown(source: string, headingId?: (heading: { text: string, level: number, index: number }) => string, transform?: (html: string) => string, codeLabels: CodeLabels = { collapse: 'Collapse or expand code', plainText: 'Plain text' }) {
   const env = { codeLabels }
   const tokens = parser.parse(prepareLegacyAttachments(source), env)
   let index = 0
@@ -59,7 +61,7 @@ export function renderMarkdown(source: string, headingId?: (heading: { text: str
 
 // Parse the same historical container syntax used by the structured editor.
 // Work at block-token level so directives inside fenced code stay literal.
-function configurePreviewContainers(md: MarkdownIt) {
+function configurePreviewContainers(md: Parser) {
   md.block.ruler.before('fence', 'legacy_container', (state, start, end, silent) => {
     const line = (index: number) => state.src.slice(state.bMarks[index]! + state.tShift[index]!, state.eMarks[index])
     const opening = /^:::\s*(tip|warning|info|danger|details|code-group)(?:[ \t]+(.*))?$/.exec(line(start))

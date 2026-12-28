@@ -2,16 +2,15 @@ import { createRequire } from 'node:module'
 import { strict as assert } from 'node:assert'
 import { resolve } from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import tailwindcss from '@tailwindcss/vite'
 import { chromium } from 'playwright-core'
 const require = createRequire(import.meta.url)
 const nuxtRequire = createRequire(require.resolve('nuxt/package.json'))
 const builderRequire = createRequire(nuxtRequire.resolve('@nuxt/vite-builder'))
 const { createServer } = await import(builderRequire.resolve('vite'))
 const { default: vue } = await import(builderRequire.resolve('@vitejs/plugin-vue'))
-const tailwindRequire = createRequire(import.meta.resolve('@nuxtjs/tailwindcss'))
-const { default: tailwindcss } = await import(tailwindRequire.resolve('@tailwindcss/vite'))
 const root = resolve(import.meta.dirname, '..')
-const server = await createServer({ root, configFile: false, plugins: [vue(), tailwindcss()], optimizeDeps: { noDiscovery: true, include: ['vue', 'reka-ui', '@vueuse/core', 'class-variance-authority', 'clsx', 'tailwind-merge', 'diff', '@codemirror/state', '@codemirror/view', '@codemirror/commands', '@codemirror/lang-markdown', '@codemirror/language', 'markdown-it-sub', 'markdown-it-sup', 'markdown-it', 'sanitize-html', 'dompurify', 'lucide-vue-next', '@tiptap/vue-3', '@tiptap/core', '@tiptap/pm/state', '@tiptap/pm/view', '@tiptap/pm/history', '@tiptap/extensions', '@tiptap/markdown', '@tiptap/starter-kit', '@tiptap/extension-code', '@tiptap/extension-code-block', '@tiptap/extension-image', '@tiptap/extension-link', '@tiptap/extension-table', '@tiptap/extension-list'] }, resolve: { alias: { '@': `${root}/app`, '~': `${root}/app`, vue: nuxtRequire.resolve('vue/dist/vue.esm-bundler.js') }, dedupe: ['vue'] }, server: { host: '127.0.0.1', port: 0 } })
+const server = await createServer({ root, configFile: false, plugins: [vue(), tailwindcss()], optimizeDeps: { noDiscovery: true, include: ['vue', 'reka-ui', '@vueuse/core', 'class-variance-authority', 'clsx', 'tailwind-merge', 'diff', '@codemirror/state', '@codemirror/view', '@codemirror/commands', '@codemirror/lang-markdown', '@codemirror/language', 'markdown-it-sub', 'markdown-it-sup', 'markdown-it', 'sanitize-html', 'dompurify', '@lucide/vue', '@tiptap/vue-3', '@tiptap/core', '@tiptap/pm/state', '@tiptap/pm/view', '@tiptap/pm/history', '@tiptap/extensions', '@tiptap/markdown', '@tiptap/starter-kit', '@tiptap/extension-code', '@tiptap/extension-code-block', '@tiptap/extension-image', '@tiptap/extension-link', '@tiptap/extension-table', '@tiptap/extension-list'] }, resolve: { alias: { '#layers/feedlog': root, '@': `${root}/app`, '~': `${root}/app`, vue: nuxtRequire.resolve('vue/dist/vue.esm-bundler.js') }, dedupe: ['vue'] }, server: { host: '127.0.0.1', port: 0 } })
 await server.listen()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const page = await browser.newPage()
@@ -30,7 +29,7 @@ try {
     count: async () => (await page.locator('#full .cm-content').isVisible()) ? 1 : 0,
   })
   const insertTable = async () => {
-    await page.getByRole('button', {name:'table',exact:true}).hover()
+    await page.getByRole('button', {name:'Table',exact:true}).hover()
     const cell=page.locator('.fdl-tool-menu .md-editor-table-shape-row').nth(2).locator('.md-editor-table-shape-col').nth(2)
     await cell.hover()
     if (await page.locator('#full .fdl-markdown-editor').evaluate(el => el.hasAttribute('data-toolbar-collapsed'))) {
@@ -82,15 +81,15 @@ try {
   await check('toggle bold on and off using the same control', async () => {
     await page.evaluate(() => { window.fixture.value.value = 'hello' })
     await field.click(); await page.keyboard.press('ControlOrMeta+a')
-    await page.getByRole('button', { name: 'bold', exact: true }).click()
+    await page.getByRole('button', { name: 'Bold', exact: true }).click()
     assert.equal(await field.locator('strong').innerText(), 'hello')
-    await page.getByRole('button', { name: 'bold', exact: true }).click()
+    await page.getByRole('button', { name: 'Bold', exact: true }).click()
     assert.equal(await field.locator('strong').count(), 0)
   })
   await check('toolbar reflects pending bold, cursor, selection and mode changes', async () => {
-    const bold = page.getByRole('button', { name: 'bold', exact: true })
+    const bold = page.getByRole('button', { name: 'Bold', exact: true })
     const pressed = async value => {
-      await page.waitForFunction(value => document.querySelector('#full [aria-label="bold"]').getAttribute('aria-pressed') === value, value)
+      await page.waitForFunction(value => document.querySelector('#full [aria-label="Bold"]').getAttribute('aria-pressed') === value, value)
       assert.equal(await bold.evaluate(el => el.classList.contains('fdl-format-active')), value === 'true')
     }
     await page.evaluate(() => { window.fixture.value.value = '' })
@@ -127,7 +126,7 @@ try {
     await pressed('true')
   })
   await check('format selection and hover stay neutral with saturated brand tokens', async () => {
-    const bold = page.getByRole('button', { name: 'bold', exact: true })
+    const bold = page.getByRole('button', { name: 'Bold', exact: true })
     for (const theme of ['light', 'dark']) {
       await page.evaluate(theme => { window.theme.value = theme; document.documentElement.classList.toggle('dark', theme === 'dark'); window.fixture.value.value = 'format me' }, theme)
       await field.click(); await page.keyboard.press('ControlOrMeta+a'); await bold.click()
@@ -181,7 +180,7 @@ try {
   await check('all inline input formats and the editor DOM survive repeated mode changes', async () => {
     const visual = page.getByRole('button', { name: 'Visual', exact: true })
     const source = page.getByRole('button', { name: 'Source', exact: true })
-    for (const [name, tag, delimiter] of [['bold', 'strong', '**'], ['italic', 'em', '*'], ['strikethrough', 's', '~~'], ['inline code', 'code:not(.fdl-pending-code)', '`']]) {
+    for (const [name, tag, delimiter] of [['Bold', 'strong', '**'], ['Italic', 'em', '*'], ['Strikethrough', 's', '~~'], ['Inline code', 'code:not(.fdl-pending-code)', '`']]) {
       await page.evaluate(() => { window.fixture.value.value = '' })
       await field.click()
       await field.evaluate(el => { window.retainedEditorDOM = el })
@@ -211,7 +210,7 @@ try {
     }
   })
   await check('source caret outside inline delimiters continues as plain text', async () => {
-    for (const [markdown, name, tag] of [['`test`', 'inline code', 'code'], ['**test**', 'bold', 'strong'], ['*test*', 'italic', 'em']]) {
+    for (const [markdown, name, tag] of [['`test`', 'Inline code', 'code'], ['**test**', 'Bold', 'strong'], ['*test*', 'Italic', 'em']]) {
       await page.evaluate(value => { window.fixture.value.value = value }, markdown)
       await page.getByRole('button', { name: 'Source', exact: true }).click()
       await rawField().focus(); await page.keyboard.press('ControlOrMeta+End')
@@ -332,13 +331,13 @@ try {
     await raw.fill(source + '\nextra')
     assert.equal(await page.evaluate(() => window.fixture.value.value), source + '\nextra')
     await raw.focus(); await page.keyboard.press('ControlOrMeta+a')
-    await page.getByRole('button', { name: 'bold', exact: true }).click()
+    await page.getByRole('button', { name: 'Bold', exact: true }).click()
     assert.equal(await page.evaluate(() => window.fixture.value.value), '**' + source + '\nextra**')
   })
   await check('link editing does not submit an enclosing form', async () => {
     await page.evaluate(() => { window.fixture.value.value = 'linked text' })
     await field.click(); await page.keyboard.press('ControlOrMeta+a')
-    await page.getByRole('button', { name: 'link', exact: true }).click()
+    await page.getByRole('button', { name: 'Link', exact: true }).click()
     const input = page.locator('input[placeholder="Enter a link..."]:visible')
     await input.fill('https://example.com/中文')
     await page.getByRole('button', {name:'OK',exact:true}).click()
@@ -348,7 +347,7 @@ try {
   await check('shared heading menus support keyboard navigation, paragraph reset and Escape focus restoration', async () => {
     await page.evaluate(() => { window.fixture.value.value = 'Heading text' })
     await field.click(); await page.keyboard.press('ControlOrMeta+a')
-    const heading = page.getByRole('button', { name: 'heading', exact: true })
+    const heading = page.getByRole('button', { name: 'Heading', exact: true })
     await heading.focus(); await heading.press('ArrowDown')
     await page.getByRole('menuitem', { name: 'Paragraph', exact: true }).waitFor()
     assert.equal(await page.getByRole('menuitemradio').count(), 6)
@@ -367,12 +366,12 @@ try {
       await page.evaluate(() => { window.fixture.value.value = 'before' })
       const target = mode === 'Visual' ? field : page.locator('#full .cm-content')
       await target.click(); await page.keyboard.press('ControlOrMeta+End')
-      await page.getByRole('button', { name: 'link', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: 'link', exact: true })
-      await dialog.getByRole('heading', { name: 'link', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Link', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Link', exact: true })
+      await dialog.getByRole('heading', { name: 'Link', exact: true }).waitFor()
       await dialog.getByRole('textbox', { name: 'URL', exact: true }).fill('https://example.com')
       await page.keyboard.press('Shift+Tab')
-      assert.equal(await dialog.getByRole('textbox', { name: 'Description', exact: true }).evaluate(el => el === document.activeElement), true)
+      assert.equal(await dialog.getByRole('textbox', { name: 'Text', exact: true }).evaluate(el => el === document.activeElement), true)
       await page.keyboard.press('Shift+Tab')
       assert.equal(await dialog.getByRole('button', { name: 'OK', exact: true }).evaluate(el => el === document.activeElement), true)
       await dialog.getByRole('textbox', { name: 'URL', exact: true }).evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })))
@@ -388,9 +387,9 @@ try {
   await check('heading level is visible and checked without marking ordinary paragraphs', async () => {
     await page.evaluate(() => { window.fixture.value.value = '### Third level' })
     await field.locator('h3').click()
-    const heading=page.getByRole('button',{name:'heading',exact:true})
+    const heading=page.getByRole('button',{name:'Heading',exact:true})
     await page.waitForFunction(()=>document.querySelector('#full [data-command="title"]').textContent==='H3')
-    assert.equal(await heading.getAttribute('title'),'heading 3')
+    assert.equal(await heading.getAttribute('title'),'Heading 3')
     await heading.hover()
     await page.getByRole('menuitemradio',{name:'Heading 3',exact:true}).waitFor()
     assert.equal(await page.getByRole('menuitemradio',{name:'Heading 3',exact:true}).getAttribute('aria-checked'),'true')
@@ -404,14 +403,14 @@ try {
   })
   await check('link caret activates the toolbar and nearby actions preserve text, formatting and focus', async () => {
     await page.evaluate(()=>{window.fixture.value.value='before [Linked **text**](https://example.com/old) after\n\noutside'})
-    const link=field.locator('a'),toolbar=page.getByRole('button',{name:'link',exact:true}),popup=page.locator('.fdl-link-controls')
+    const link=field.locator('a'),toolbar=page.getByRole('button',{name:'Link',exact:true}),popup=page.locator('.fdl-link-controls')
     await link.click();await popup.waitFor()
     assert.equal(await toolbar.getAttribute('aria-pressed'),'true')
     assert.equal(await field.evaluate(el=>el.contains(document.activeElement)),true,'popup does not steal the caret')
     assert.equal(await popup.getByRole('link',{name:'Open link',exact:true}).getAttribute('href'),'https://example.com/old')
     await popup.getByRole('button',{name:'Edit link',exact:true}).click()
-    const dialog=page.getByRole('dialog',{name:'link',exact:true})
-    assert.equal(await dialog.getByRole('textbox',{name:'Description',exact:true}).inputValue(),'Linked text')
+    const dialog=page.getByRole('dialog',{name:'Link',exact:true})
+    assert.equal(await dialog.getByRole('textbox',{name:'Text',exact:true}).inputValue(),'Linked text')
     await dialog.getByRole('textbox',{name:'URL',exact:true}).fill('https://example.com/new')
     await dialog.getByRole('button',{name:'OK',exact:true}).click();await dialog.waitFor({state:'hidden'})
     assert.equal(await link.locator('strong').innerText(),'text','editing URL preserves nested marks')
@@ -450,9 +449,9 @@ try {
   await check('editing an existing link from its caret updates that link without duplicating its text', async () => {
     await page.evaluate(() => { window.fixture.value.value = '[Existing label](https://example.com/old)' })
     await field.locator('a').click()
-    await page.getByRole('button', { name: 'link', exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: 'link', exact: true })
-    assert.equal(await dialog.getByRole('textbox', { name: 'Description', exact: true }).inputValue(), 'Existing label')
+    await page.getByRole('button', { name: 'Link', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Link', exact: true })
+    assert.equal(await dialog.getByRole('textbox', { name: 'Text', exact: true }).inputValue(), 'Existing label')
     await dialog.getByRole('textbox', { name: 'URL', exact: true }).fill('https://example.com/new')
     await page.keyboard.press('Enter')
     await dialog.waitFor({ state: 'hidden' })
@@ -464,12 +463,12 @@ try {
     await page.getByRole('button', { name: 'Source', exact: true }).click()
     await rawField().fill('before after')
     await page.evaluate(() => { const view = window.fixture.instance.value.getEditorView(); view.dispatch({ selection: { anchor: 6 } }) })
-    await page.getByRole('button', { name: 'heading', exact: true }).click()
+    await page.getByRole('button', { name: 'Heading', exact: true }).click()
     await page.getByRole('menuitemradio', { name: 'Heading 2', exact: false }).click()
     assert.equal(await rawField().inputValue(), '## before after')
     await rawField().fill('before after')
     await page.evaluate(() => { const view = window.fixture.instance.value.getEditorView(); view.dispatch({ selection: { anchor: 7, head: 12 } }) })
-    await page.getByRole('button', { name: 'block-level code', exact: true }).click()
+    await page.getByRole('button', { name: 'Code block', exact: true }).click()
     assert.equal(await rawField().inputValue(), 'before \n\n```\nafter\n```')
     await page.getByRole('button', { name: 'Visual', exact: true }).click()
     assert.equal(await field.locator('pre code').innerText(), 'after')
@@ -479,7 +478,7 @@ try {
     for (const mode of ['Visual', 'Source']) {
       await page.getByRole('button', { name: mode, exact: true }).click()
       await page.evaluate(() => { window.fixture.value.value = '' })
-      const table = page.getByRole('button', { name: 'table', exact: true })
+      const table = page.getByRole('button', { name: 'Table', exact: true })
       await table.focus(); await table.press('ArrowDown')
       const first = page.getByRole('menuitem', { name: '1 × 1', exact: true })
       await first.focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight')
@@ -521,7 +520,7 @@ try {
     assert.equal(await page.evaluate(() => window.fixture.value.value), 'abcde')
     await page.evaluate(() => { window.fixture.readOnly.value = true })
     await page.waitForFunction(() => document.querySelector('#full .tiptap').getAttribute('contenteditable') === 'false')
-    assert.equal(await page.getByRole('button', { name: 'bold', exact: true }).isDisabled(), true)
+    assert.equal(await page.getByRole('button', { name: 'Bold', exact: true }).isDisabled(), true)
     await page.evaluate(() => { window.fixture.readOnly.value = false; window.fixture.limit.value = undefined })
   })
   await check('oversized historical source remains visible and can be shortened', async () => {
@@ -553,12 +552,12 @@ try {
     for (const mode of ['Visual','Source']) {
       await page.getByRole('button',{name:mode,exact:true}).click()
       await page.evaluate(() => { window.fixture.value.value = 'upload here' })
-      await page.getByRole('button',{name:'image',exact:true}).hover()
-      await page.getByRole('menuitem',{name:'Upload Images',exact:true}).waitFor()
-      assert.equal(await page.getByRole('menuitem',{name:'Crop And Upload',exact:true}).count(),1)
+      await page.getByRole('button',{name:'Image',exact:true}).hover()
+      await page.getByRole('menuitem',{name:'Upload',exact:true}).waitFor()
+      assert.equal(await page.getByRole('menuitem',{name:'Crop and upload',exact:true}).count(),1)
       const before=await page.evaluate(() => window.fixture.uploaded.value)
       const chooser = page.waitForEvent('filechooser')
-      await page.getByRole('menuitem',{name:'Upload Images',exact:true}).click()
+      await page.getByRole('menuitem',{name:'Upload',exact:true}).click()
       await (await chooser).setFiles({name:'pixel.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSXkAAAAASUVORK5CYII=','base64')})
       await page.waitForFunction(count => window.fixture.uploaded.value > count,before)
       await page.waitForFunction(() => window.fixture.value.value.includes('attachment:')).catch(async error => { console.error(mode, await page.evaluate(() => ({value:window.fixture.value.value, cm:window.fixture.instance.value.getEditorView().state.doc.toString(), alerts:[...document.querySelectorAll('[role=alert]')].map(x=>x.textContent)}))); throw error })
@@ -572,17 +571,17 @@ try {
       const target = mode === 'Visual' ? field : page.locator('#full .cm-content')
       await target.click(); await page.keyboard.press('ControlOrMeta+a')
       for (let iteration = 0; iteration < 3; iteration++) {
-        for (const [trigger, item] of [['heading', 'Paragraph'], ['image', 'Image link'], ['heading', 'Paragraph'], ['table', '1 × 1']]) {
+        for (const [trigger, item] of [['Heading', 'Paragraph'], ['Image', 'Image link'], ['Heading', 'Paragraph'], ['Table', '1 × 1']]) {
           await page.getByRole('button', { name: trigger, exact: true }).hover()
           assert.equal(await page.locator('.fdl-tool-menu:visible').count(), 1)
           assert.equal(await page.getByRole('menuitem', { name: item, exact: true }).isVisible(), true)
           assert.equal(await page.locator('.fdl-tool-menu').evaluate(el => getComputedStyle(el).animationName), 'none')
           assert.equal(await target.evaluate(el => el === document.activeElement), true, 'hover does not take focus away from the editor')
         }
-        await page.getByRole('button', { name: 'bold', exact: true }).hover()
+        await page.getByRole('button', { name: 'Bold', exact: true }).hover()
         assert.equal(await page.locator('.fdl-tool-menu:visible').count(), 0, 'ordinary tools close the previous menu immediately')
       }
-      await page.getByRole('button', { name: 'image', exact: true }).hover()
+      await page.getByRole('button', { name: 'Image', exact: true }).hover()
       await page.getByRole('menuitem', { name: 'Image link', exact: true }).hover()
       assert.equal(await target.evaluate(el => el === document.activeElement), true, 'hovering a menu item preserves editor focus')
       assert.equal(await page.locator('.fdl-tool-menu:visible').count(), 1, 'pointer can enter and use the adjacent menu')
@@ -600,7 +599,7 @@ try {
       const target = mode === 'Visual' ? field : page.locator('#full .cm-content')
       await target.click(); await page.keyboard.press('ControlOrMeta+a')
       await page.waitForFunction(() => window.fixture.instance.value.getSelectedText() === 'kept selection', null, { timeout: 5000 })
-      for (const name of ['image', 'table', 'heading']) {
+      for (const name of ['Image', 'Table', 'Heading']) {
         await page.getByRole('button', { name, exact: true }).hover()
         const popup = page.locator('.fdl-tool-menu')
         await popup.waitFor()
@@ -610,7 +609,7 @@ try {
         await page.waitForFunction(selector => document.activeElement === document.querySelector(selector), mode === 'Visual' ? '#full .tiptap' : '#full .cm-content', { timeout: 5000 })
         assert.equal(await page.evaluate(() => window.fixture.instance.value.getSelectedText()), 'kept selection', `${mode}/${name} hover preserves selection`)
       }
-      const image = page.getByRole('button', { name: 'image', exact: true })
+      const image = page.getByRole('button', { name: 'Image', exact: true })
       await image.focus(); await image.press('ArrowDown')
       await page.getByRole('menuitem', { name: 'Image link', exact: true }).focus()
       await target.hover({ position: { x: 600, y: 30 } })
@@ -626,9 +625,9 @@ try {
     for (const mode of ['Visual', 'Source']) {
       await page.getByRole('button', { name: mode, exact: true }).click()
       await page.evaluate(() => { window.fixture.value.value = 'crop here' })
-      await page.getByRole('button', { name: 'image', exact: true }).hover()
-      await page.getByRole('menuitem', { name: 'Crop And Upload', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: 'Crop And Upload', exact: true })
+      await page.getByRole('button', { name: 'Image', exact: true }).hover()
+      await page.getByRole('menuitem', { name: 'Crop and upload', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Crop and upload', exact: true })
       await dialog.getByRole('button', { name: 'Choose image', exact: true }).waitFor()
       assert.equal(await dialog.getByRole('button', { name: 'Upload', exact: true }).isDisabled(), true)
       await dialog.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
@@ -639,16 +638,23 @@ try {
       await (await chooser).setFiles({ name: 'crop.png', mimeType: 'image/png', buffer: Buffer.from(pixels, 'base64') })
       const apply = dialog.getByRole('button', { name: 'Upload', exact: true })
       await apply.waitFor()
-      await dialog.locator('.cropper-crop-box').waitFor()
+      await dialog.locator('cropper-selection').waitFor()
       await page.waitForFunction(() => !document.querySelector('.fdl-crop-footer button:last-child').disabled, null, { timeout: 5000 })
-      assert.equal(await dialog.locator('.fdl-crop-preview img').count(), 1)
-      const geometry = await dialog.locator('.fdl-crop-main > img').evaluate(img => { const cropper = img.cropper; cropper.setData({ x: 10, y: 20, width: 180, height: 60 }); const data = cropper.getData(true); return { width: data.width, height: data.height } })
+      assert.equal(await dialog.locator('.fdl-crop-preview cropper-viewer').count(), 1)
+      const geometry = await dialog.locator('cropper-selection').evaluate(selection => {
+        const picture = document.querySelector('cropper-image'), scale = picture.$getTransform()[0]
+        const image = picture.getBoundingClientRect(), canvas = document.querySelector('cropper-canvas').getBoundingClientRect()
+        selection.$change(image.left - canvas.left + 10 * scale, image.top - canvas.top + 20 * scale, 180 * scale, 60 * scale)
+        return { width: Math.round(selection.width / scale), height: Math.round(selection.height / scale) }
+      })
       assert.deepEqual(geometry, { width: 180, height: 60 }, 'crop selection has no fixed aspect ratio')
       const before = await page.evaluate(() => window.fixture.uploaded.value)
       await apply.click()
       await page.waitForFunction(before => window.fixture.uploaded.value > before, before)
       const file = await page.evaluate(() => window.fixture.receivedFiles.value[0])
       assert.equal(file.type, 'image/png')
+      const exported = await page.evaluate(async () => { const { width, height } = await createImageBitmap(window.fixture.lastFile.value); return { width, height } })
+      assert.deepEqual(exported, { width: 180, height: 60 }, 'crop exports at the resolution of the source image')
       assert.ok(file.size > 100, 'crop exports a real image rather than forwarding the source file')
       await page.waitForFunction(() => window.fixture.value.value.includes('attachment:'))
     }
@@ -673,10 +679,10 @@ try {
   })
   await check('source formatting commands preserve selection and undo independently of Tiptap', async () => {
     for (const [name, expected, selected] of [
-      ['bold', '**selected**', 'selected'], ['italic', '*selected*', 'selected'],
-      ['strikethrough', '~~selected~~', 'selected'], ['inline code', '`selected`', 'selected'],
-      ['block-level code', '```\nselected\n```', 'selected'],
-      ['unordered list', '- selected', ''], ['ordered list', '1. selected', ''],
+      ['Bold', '**selected**', 'selected'], ['Italic', '*selected*', 'selected'],
+      ['Strikethrough', '~~selected~~', 'selected'], ['Inline code', '`selected`', 'selected'],
+      ['Code block', '```\nselected\n```', 'selected'],
+      ['Bullet list', '- selected', ''], ['Numbered list', '1. selected', ''],
     ]) {
       await page.evaluate(() => { window.fixture.value.value = 'selected' })
       await page.getByRole('button', { name: 'Source', exact: true }).click()
@@ -689,7 +695,7 @@ try {
     }
     await rawField().fill('a ` b')
     await rawField().focus(); await page.keyboard.press('ControlOrMeta+a')
-    await page.getByRole('button', { name: 'inline code', exact: true }).click()
+    await page.getByRole('button', { name: 'Inline code', exact: true }).click()
     assert.equal(await rawField().inputValue(), '``a ` b``')
     await page.getByRole('button', { name: 'Visual', exact: true }).click()
     assert.equal(await field.locator('code').innerText(), 'a ` b')
@@ -697,7 +703,7 @@ try {
   await check('canceling link insertion does not block subsequent typing and uploads', async () => {
     await page.evaluate(() => { window.fixture.value.value = 'before' })
     await field.click(); await page.keyboard.press('ControlOrMeta+End')
-    await page.getByRole('button', { name: 'link', exact: true }).click()
+    await page.getByRole('button', { name: 'Link', exact: true }).click()
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await page.waitForFunction(() => document.activeElement === document.querySelector('#full .tiptap'), null, { timeout: 5000 })
     await page.keyboard.press('ControlOrMeta+End'); await page.keyboard.type(' after')
@@ -772,10 +778,10 @@ try {
     await more.click()
     assert.equal(await page.evaluate(() => window.fixture.instance.value.getSelectedText()), 'selected words')
     assert.equal(await page.evaluate(() => window.fixture.updates.value), updates)
-    await page.getByRole('button', { name: 'bold', exact: true }).click()
+    await page.getByRole('button', { name: 'Bold', exact: true }).click()
     assert.equal(await field.locator('strong').innerText(), 'selected words')
     await more.focus(); await more.press('ArrowDown')
-    assert.equal(await page.getByRole('button', { name: 'bold', exact: true }).evaluate(el => el === document.activeElement), true)
+    assert.equal(await page.getByRole('button', { name: 'Bold', exact: true }).evaluate(el => el === document.activeElement), true)
     await page.keyboard.press('Escape')
     assert.equal(await more.getAttribute('aria-expanded'), 'false')
     assert.equal(await more.evaluate(el => el === document.activeElement), true)
@@ -793,11 +799,11 @@ try {
     await page.setViewportSize({ width: 1000, height: 800 })
     await page.waitForFunction(() => !document.querySelector('#full .fdl-markdown-editor').hasAttribute('data-toolbar-collapsed'))
     assert.equal(await page.locator('#full .md-editor-toolbar-item').count(), count, 'no tools are duplicated or lost')
-    assert.equal(await page.getByRole('button', { name: 'bold', exact: true }).isVisible(), true)
+    assert.equal(await page.getByRole('button', { name: 'Bold', exact: true }).isVisible(), true)
     await page.setViewportSize({ width: 320, height: 800 })
     await more.hover()
-    await page.getByRole('button', { name: 'image', exact: true }).hover()
-    await page.getByRole('menuitem', { name: 'Upload Images', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Image', exact: true }).hover()
+    await page.getByRole('menuitem', { name: 'Upload', exact: true }).waitFor()
     await source.click()
     await page.locator('.fdl-tool-menu').waitFor({ state: 'hidden' })
     assert.equal(await more.getAttribute('aria-expanded'), 'false')
@@ -843,11 +849,11 @@ try {
     await page.screenshot({ path: `${root}/tmp/editor-code-style.png` })
     const color = await code.evaluate(el => getComputedStyle(el).color)
     const background = await field.locator('.fdl-code-body').evaluate(el => getComputedStyle(el).backgroundColor)
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     const previewCode = page.locator('#full .md-editor-preview:not(.fdl-editor-content):visible pre code')
     assert.equal(await previewCode.evaluate(el => getComputedStyle(el).color), color)
     assert.equal(await previewCode.evaluate(el => getComputedStyle(el.closest('pre')).backgroundColor), background)
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     assert.equal(await code.innerText(), 'Example:\n```js\nconsole.log(1)\n```')
   })
   await check('nested code has the same complete frame in visual, editor preview and public preview under both themes', async () => {
@@ -886,10 +892,10 @@ try {
       assert.equal(await publicBlock.locator('.fdl-code-body').isVisible(), true)
       await visual.screenshot({ path: resolve(root, `tmp/editor-verification/code-visual-${theme}.png`) })
       await publicBlock.screenshot({ path: resolve(root, `tmp/editor-verification/code-public-${theme}.png`) })
-      await page.getByRole('button', { name: 'preview only', exact: true }).click()
+      await page.getByRole('button', { name: 'Preview', exact: true }).click()
       const preview = page.locator('#full .fdl-preview-pane .fdl-code-view')
       assert.deepEqual(await metrics(preview), visualMetrics)
-      await page.getByRole('button', { name: 'preview only', exact: true }).click()
+      await page.getByRole('button', { name: 'Preview', exact: true }).click()
       await page.waitForFunction(() => document.activeElement === document.querySelector('#full .tiptap'))
       assert.equal(await page.evaluate(() => window.fixture.value.value), body)
     }
@@ -937,11 +943,11 @@ try {
     await page.locator('#widget-preview .fdl-code-copy').click()
     assert.equal(await page.evaluate(() => window.copiedCode), expected, 'widget sanitizer preserves preview copying')
     await page.evaluate(() => { window.fixture.widgetVisible.value = false })
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await page.locator('#full .fdl-code-copy').click()
     assert.equal(await page.evaluate(() => window.copiedCode), expected)
     assert.equal(await page.evaluate(() => window.fixture.submissions.value), 0)
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await page.evaluate(() => {
       window.copiedCode = undefined
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
@@ -1007,14 +1013,14 @@ try {
     await page.evaluate(value => { window.fixture.value.value = value }, original)
     await field.locator('.fdl-legacy-container').first().waitFor()
     const structured = await field.locator('.fdl-legacy-container').first().evaluate(el => ({background:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderLeft,padding:getComputedStyle(el).padding}))
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     const preview = page.locator('#full .md-editor-preview:not(.fdl-editor-content):visible')
     await preview.locator('.fdl-legacy-container').first().waitFor()
     assert.equal(await preview.locator('.fdl-legacy-container').count(), 2)
     assert.equal(await preview.locator('.fdl-container-title strong').innerText(), 'tip')
     assert.match(await preview.locator('pre code').innerText(), /::: tip literal in code/)
     assert.deepEqual(await preview.locator('.fdl-legacy-container').first().evaluate(el => ({background:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderLeft,padding:getComputedStyle(el).padding})), structured)
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     const collapse = field.getByRole('button', {name:'Collapse or expand code'})
     await collapse.click()
     assert.equal(await field.locator('.fdl-code-body').isVisible(), false)
@@ -1133,9 +1139,9 @@ try {
     assert.equal(await page.evaluate(() => window.fixture.updates.value), updates)
     await sourceButton.click()
     await raw.fill('## Source heading\n\n**formatted**')
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     assert.equal(await page.locator('#full .md-editor-preview:not(.fdl-editor-content):visible h2').innerText(), 'Source heading')
-    await page.getByRole('button', { name: 'preview only', exact: true }).click()
+    await page.getByRole('button', { name: 'Preview', exact: true }).click()
     assert.equal(await raw.inputValue(), '## Source heading\n\n**formatted**')
     await structuredButton.click()
     assert.equal(await field.locator('h2').innerText(), 'Source heading')
@@ -1158,9 +1164,9 @@ try {
     const source = page.getByRole('button', { name: 'Source', exact: true })
     const raw = rawField()
     await page.evaluate(() => { window.fixture.value.value = 'before after' })
-    await field.click(); await page.keyboard.press('ControlOrMeta+Home')
+    await field.click(); await page.waitForTimeout(100); await page.keyboard.press('ControlOrMeta+Home')
     for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight')
-    await page.getByRole('button', { name: 'inline code', exact: true }).click()
+    await page.getByRole('button', { name: 'Inline code', exact: true }).click()
     await field.locator('.fdl-pending-code').waitFor()
     const updates = await page.evaluate(() => window.fixture.updates.value)
     for (let i = 0; i < 2; i++) {
@@ -1178,7 +1184,7 @@ try {
     assert.equal(await field.locator('code:not(.fdl-pending-code)').innerText(), 'visual')
     assert.equal(await page.evaluate(() => window.fixture.value.value), 'before `visual`after')
     await page.evaluate(() => { window.fixture.value.value = '' })
-    await field.click(); await page.getByRole('button', { name: 'inline code', exact: true }).click()
+    await field.click(); await page.getByRole('button', { name: 'Inline code', exact: true }).click()
     await source.click()
     assert.equal(await raw.inputValue(), '``')
     await page.keyboard.type('source')
@@ -1192,14 +1198,14 @@ try {
     await page.keyboard.type(' more')
     assert.equal(await field.locator('code:not(.fdl-pending-code)').innerText(), 'source more')
     await page.evaluate(() => { window.fixture.value.value = ''; window.fixture.limit.value = 0 })
-    await field.click(); await page.getByRole('button', { name: 'inline code', exact: true }).click()
+    await field.click(); await page.getByRole('button', { name: 'Inline code', exact: true }).click()
     await source.click()
     assert.equal(await raw.inputValue(), '``', 'pending syntax remains visible even at the content limit')
     await raw.fill('')
     await visual.click()
     assert.equal(await field.locator('.fdl-pending-code').count(), 0, 'deleting source delimiters cancels pending code')
     await page.evaluate(() => { window.fixture.limit.value = undefined })
-    await field.click(); await page.getByRole('button', { name: 'inline code', exact: true }).click()
+    await field.click(); await page.getByRole('button', { name: 'Inline code', exact: true }).click()
     await source.click()
     await page.evaluate(() => { window.fixture.value.value = 'Replacement document' })
     assert.equal(await raw.inputValue(), 'Replacement document')
@@ -1238,7 +1244,7 @@ try {
   })
   await check('empty inline code shows a one-character marker without placeholder text', async () => {
     await page.evaluate(() => { window.fixture.value.value='' })
-    await field.click(); await page.getByRole('button',{name:'inline code',exact:true}).click()
+    await field.click(); await page.getByRole('button',{name:'Inline code',exact:true}).click()
     await field.locator('.fdl-pending-code').waitFor()
     const marker = await field.locator('.fdl-pending-code').evaluate(el => ({ text: el.textContent, width: el.getBoundingClientRect().width, fontSize: parseFloat(getComputedStyle(el).fontSize) }))
     assert.equal(marker.text, '')
@@ -1285,7 +1291,7 @@ try {
     console.log(`Local corpus: ${corpus.length} records passed (${visual} visual, ${sourceOnly} source preservation)`)
   }
   if (process.env.EDITOR_RENDER_CORPUS_PATH) {
-  await page.getByRole('button', { name: 'preview only', exact: true }).click()
+  await page.getByRole('button', { name: 'Preview', exact: true }).click()
   await page.waitForFunction(() => typeof window.renderMarkdown === 'function')
   const rows = JSON.parse(await readFile(process.env.EDITOR_RENDER_CORPUS_PATH, 'utf8'))
   const report = await page.evaluate(rows => {

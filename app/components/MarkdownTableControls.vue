@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/core'
-import { Minus, Plus, Trash2 } from 'lucide-vue-next'
+import { Minus, Plus, Trash2 } from '@lucide/vue'
 const props = defineProps<{ editor: Editor }>()
 const { t } = useI18n()
 const root = ref<HTMLElement>()

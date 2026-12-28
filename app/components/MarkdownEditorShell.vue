@@ -4,7 +4,7 @@ import { EditorView, keymap, placeholder as sourcePlaceholder } from '@codemirro
 import { history, historyKeymap, defaultKeymap, undo, redo } from '@codemirror/commands'
 import { markdown } from '@codemirror/lang-markdown'
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language'
-import { Check, Bold, Italic, Strikethrough, Heading, List, ListOrdered, ListTodo, Link, Image, Code, SquareCode, Table, Quote, Undo, Redo, Eye, Save, Maximize } from 'lucide-vue-next'
+import { Check, Bold, Italic, Strikethrough, Heading, List, ListOrdered, ListTodo, Link, Image, Code, SquareCode, Table, Quote, Undo, Redo, Eye, Save, Maximize } from '@lucide/vue'
 import { buildToolbarLabels, resolveEditorLocale, toolbarFormats, type SourceInsertion } from '~/lib/markdown-editor-ui'
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem } from './ui/dropdown-menu'

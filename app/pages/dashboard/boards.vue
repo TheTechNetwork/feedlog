@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import draggable from 'vuedraggable'
-
 definePageMeta({ layout: 'dashboard', middleware: 'admin' })
 
 const { t } = useI18n()
@@ -19,7 +17,7 @@ const filteredBoards = computed(() => {
   )
 })
 
-// Drag reorder — vuedraggable already updated boards array order via v-model,
+// Drag reorder — SortableList already updated boards array order via v-model,
 // just persist the new order to the backend
 async function onDragEnd() {
   const ids = boards.value.map(b => b.id)
@@ -97,7 +95,7 @@ async function handleDelete(board: BoardItem) {
       </div>
 
       <ClientOnly>
-        <draggable
+        <SortableList
           v-model="boards"
           item-key="id"
           handle=".drag-handle"
@@ -144,7 +142,7 @@ async function handleDelete(board: BoardItem) {
               </div>
             </div>
           </template>
-        </draggable>
+        </SortableList>
         <template #fallback>
           <div v-for="board in filteredBoards" :key="board.id" class="flex items-center gap-4 dashboard-panel dashboard-panel-row shadow-sm mb-4">
             <div class="text-muted-foreground/40 shrink-0">

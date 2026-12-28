@@ -9,6 +9,7 @@ function sanitize(html: string) {
     FORBID_TAGS: ['style', 'form', 'input'],
     RETURN_DOM_FRAGMENT: true,
   })
+  if (!fragment) return ''
   fragment.querySelectorAll('button').forEach(button => {
     if (!button.matches('.fdl-code-copy, .fdl-code-collapse') || !button.closest('.md-editor-code-head')) button.remove()
     else button.type = 'button'

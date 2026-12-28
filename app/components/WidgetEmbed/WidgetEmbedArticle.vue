@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight } from '@lucide/vue'
 import { widgetEmbedKey } from '#layers/feedlog/app/composables/useWidgetEmbed'
 import '#layers/feedlog/app/assets/css/help-article.css'
 const props = defineProps<{ slug: string; locale?: string | null; productName: string; initialScrollTop?: number }>()

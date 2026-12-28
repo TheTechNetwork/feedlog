@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import WidgetEmbedImage from './WidgetEmbedImage.vue'
 import type { Content } from '#layers/feedlog/shared/agent/content'
-import { BookOpen, ChevronRight, ExternalLink, Globe2 } from 'lucide-vue-next'
+import { BookOpen, ChevronRight, ExternalLink, Globe2 } from '@lucide/vue'
 defineProps<{ content: Content; plainText?: boolean }>()
 const emit = defineEmits<{ feedback: [slug: string]; article: [slug: string, locale?: string] }>()
 const faviconFailures = ref(new Set<string>())

@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { createResolver } from '@nuxt/kit'
+import tailwindcss from '@tailwindcss/vite'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
@@ -13,6 +14,13 @@ const mastraRequire = createRequire(mastraPackage)
 const mastraDependencies = JSON.parse(readFileSync(mastraPackage, 'utf8')).dependencies as Record<string, string>
 const mastraTraceInclude: string[] = []
 const mastraTraceAlias: Record<string, string> = {}
+
+// pnpm-workspace.yaml replaces these packages with our maintained forks. Nitro copies
+// a fork under its own name, so link it to the name that the code asking for it uses.
+const forkTraceAlias = Object.fromEntries(
+  ['debug', 'http-errors', 'mime-types', 'buffer', 'events', 'path-browserify', 'readable-stream', 'serve-static']
+    .map(name => [`@unabandoned/${name}`, name]),
+)
 
 // Nitro traces canonical package names; Mastra imports versioned npm aliases.
 for (const [alias, specifier] of Object.entries(mastraDependencies)) {
@@ -79,6 +87,8 @@ export default defineNuxtConfig({
     name: 'FeedLog',
   },
 
+  css: [resolver.resolve('./app/assets/css/tailwind.css')],
+
   components: [
     { path: resolver.resolve('./app/components'), pathPrefix: false },
   ],
@@ -90,7 +100,6 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     '@nuxtjs/seo',
     '@pinia/nuxt',
-    '@nuxtjs/tailwindcss',
     'shadcn-nuxt',
     '@nuxthub/core',
     // CF-only bootstrap module: adds a /setup page + /api/_migrate endpoints
@@ -109,6 +118,8 @@ export default defineNuxtConfig({
     componentDir: resolver.resolve('./app/components/ui'),
   },
   fonts: {
+    // Build with fallback fonts when a font service can't be reached.
+    throwOnError: false,
     families: [
       {
         name: 'Inter',
@@ -203,10 +214,12 @@ export default defineNuxtConfig({
   },
 
   build: {
-    transpile: ['reka-ui'],
+    // The icons read a Vue context, so they need the same Vue copy as the app.
+    transpile: ['reka-ui', '@lucide/vue'],
   },
 
   vite: {
+    plugins: [tailwindcss()],
     ssr: {
       // PostCSS uses nanoid's CommonJS entry through sanitize-html. Bundle it
       // before Nitro can resolve the flattened import to the ESM-only version.
@@ -217,7 +230,7 @@ export default defineNuxtConfig({
   nitro: {
     externals: {
       traceInclude: mastraTraceInclude,
-      traceAlias: mastraTraceAlias,
+      traceAlias: { ...forkTraceAlias, ...mastraTraceAlias },
     },
     // Mastra's hashing dependency ships a native Wasm module for Workers.
     experimental: { wasm: true, tasks: true },
@@ -233,6 +246,8 @@ export default defineNuxtConfig({
     alias: process.env.NITRO_PRESET?.startsWith('cloudflare')
       ? {
           'pg-native': resolver.resolve('./server/lib/agent/pg-native-unavailable.cjs'),
+          '@json-render/chat': resolver.resolve('./server/lib/agent/optional-package-unavailable.cjs'),
+          '@react-email/render': resolver.resolve('./server/lib/agent/optional-package-unavailable.cjs'),
           'debug': resolver.resolve('./server/lib/debug-unavailable.cjs'),
           '@vercel/queue': resolver.resolve('./server/lib/inbox/vercel-queue-unavailable.ts'),
         }
@@ -249,6 +264,11 @@ export default defineNuxtConfig({
   ogImage: {
     enabled: false,
   },
+
+  // Nuxt SEO 6 adds these two. They publish llms.txt and Markdown copies of pages,
+  // and keep old builds available, so they stay off until someone wants them.
+  aiReady: false,
+  skewProtection: false,
 
   runtimeConfig: {
     public: {

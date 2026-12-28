@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getMarkRange, type Editor } from '@tiptap/core'
-import { ExternalLink, Pencil, Unlink } from 'lucide-vue-next'
+import { ExternalLink, Pencil, Unlink } from '@lucide/vue'
 import { PopoverRoot, PopoverAnchor, PopoverPortal, PopoverContent } from 'reka-ui'
 import { Button } from './ui/button'
 import type { toolbarLabels } from '~/lib/markdown-editor-ui'
